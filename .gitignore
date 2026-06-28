@@ -1,0 +1,17 @@
+# Generated and local-only files
+tmp/
+
+# Browser profiles can contain history, cookies, caches, and login metadata.
+chrome-profile/
+**/chrome-profile/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and crash dumps
+*.log
+*.dmp
+*.pma
+

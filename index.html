@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G11 Geography 期末复习工具</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-header glass-card">
+      <div class="hero-copy">
+        <p class="eyebrow">G11 Geography 期末复习</p>
+        <h1>期末冲刺指挥中心</h1>
+        <p class="hero-subtitle">原题训练 · 单词卡速刷 · 错题定点突破</p>
+        <div class="hero-actions">
+          <button id="shuffleBtn" class="ghost-btn" type="button">打乱 <kbd>R</kbd></button>
+          <button id="wrongOnlyBtn" class="ghost-btn danger-outline" type="button">只刷错题 <kbd>F</kbd></button>
+        </div>
+      </div>
+
+      <aside class="status-console" aria-label="学习状态">
+        <div class="console-card">
+          <span>今日 XP</span>
+          <strong id="xpCount">0</strong>
+          <small id="totalXpNote">总 XP 已保存</small>
+        </div>
+        <div class="console-card">
+          <span>连胜</span>
+          <strong id="streakCount">0</strong>
+          <small>连续答对</small>
+        </div>
+        <div class="console-card alert">
+          <span>错题警报</span>
+          <strong id="headerWrongCount">0</strong>
+          <small>考前必须清掉</small>
+        </div>
+      </aside>
+    </header>
+
+    <main>
+      <section class="dashboard">
+      <div class="metric-card" data-metric="bank">
+        <div class="metric-icon">◆</div>
+        <span>题库容量</span>
+        <strong id="totalCount">0</strong>
+        <small>题库已载入</small>
+        <div class="progress-track"><div id="bankProgress" class="progress-fill"></div></div>
+      </div>
+      <div class="metric-card" data-metric="grind">
+        <div class="metric-icon">↗</div>
+        <span>今日刷题</span>
+        <strong id="todayReviewed">0</strong>
+        <small id="grindStatus">继续推进</small>
+        <div class="progress-track"><div id="todayProgress" class="progress-fill"></div></div>
+      </div>
+      <div class="metric-card" data-metric="accuracy">
+        <div class="metric-icon">◎</div>
+        <span>正确率</span>
+        <strong id="accuracyRate">0%</strong>
+        <small id="accuracyStatus">开始训练</small>
+        <div class="progress-track"><div id="accuracyProgress" class="progress-fill"></div></div>
+      </div>
+      <div class="metric-card warning" data-metric="danger">
+        <div class="metric-icon">!</div>
+        <span>危险区</span>
+        <strong id="wrongCount">0</strong>
+        <small id="dangerStatus">暂时安全</small>
+        <div class="progress-track danger-track"><div id="wrongProgress" class="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="unit-grid" id="unitGrid" aria-label="单元任务概览"></section>
+
+    <nav class="mode-tabs glass-card" aria-label="学习模式">
+      <button class="mode-tab active" type="button" data-mode="flashcard">单词卡</button>
+      <button class="mode-tab" type="button" data-mode="quiz">小测</button>
+      <button class="mode-tab" type="button" data-mode="exam">模拟考</button>
+      <button class="mode-tab" type="button" data-mode="map">地图标签</button>
+      <button class="mode-tab" type="button" data-mode="wrong">错题本</button>
+      <button class="mode-tab" type="button" data-mode="search">搜索</button>
+    </nav>
+
+    <section class="controls">
+      <label>
+        单元
+        <select id="unitFilter">
+          <option value="all">全部单元</option>
+        </select>
+      </label>
+      <label>
+        模式
+        <select id="modeSelect">
+          <option value="flashcard">单词卡</option>
+          <option value="quiz">小测</option>
+          <option value="exam">硬核 / 模拟考</option>
+          <option value="map">地图标签</option>
+          <option value="wrong">错题本</option>
+          <option value="search">搜索</option>
+        </select>
+      </label>
+      <label>
+        题型
+        <select id="typeFilter">
+          <option value="all">全部题型</option>
+          <option value="multiple_choice">选择题</option>
+          <option value="true_false">判断题</option>
+          <option value="short_answer">简答题</option>
+          <option value="long_response">大题</option>
+          <option value="map_label">地图标签</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="mode-panel" id="flashcardPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">核心速刷</p>
+          <h2>单词卡</h2>
+        </div>
+        <p id="flashcardCounter"></p>
+      </div>
+      <article class="study-card" id="flashcard">
+        <div class="question-meta" id="flashcardMeta"></div>
+        <h3 id="flashcardQuestion">还没有载入题目。</h3>
+        <div class="question-image-slot" id="flashcardImage"></div>
+        <div class="choices" id="flashcardChoices"></div>
+        <div class="answer-block hidden" id="flashcardAnswer"></div>
+      </article>
+      <div class="action-row">
+        <button id="showAnswerBtn" class="primary-btn big-action" type="button">显示答案 <kbd>Space</kbd></button>
+        <button id="knewBtn" class="success-btn big-action" type="button">我会 <kbd>1</kbd></button>
+        <button id="missedBtn" class="danger-btn big-action" type="button">我错了 <kbd>2</kbd></button>
+        <button id="nextFlashcardBtn" class="ghost-btn" type="button">下一题</button>
+      </div>
+    </section>
+
+    <section class="mode-panel hidden" id="quizPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">快速检测</p>
+          <h2>小测</h2>
+        </div>
+        <button id="startQuizBtn" class="primary-btn" type="button">开始一轮</button>
+      </div>
+      <div id="quizArea" class="quiz-area"></div>
+    </section>
+
+    <section class="mode-panel hidden" id="examPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">不立刻看答案，模拟真实考试压力。</p>
+          <h2>硬核 / 模拟考模式</h2>
+        </div>
+        <div class="inline-controls">
+          <label>
+            题数
+            <select id="examCount">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="30">30</option>
+              <option value="all">全部</option>
+            </select>
+          </label>
+          <button id="startExamBtn" class="primary-btn" type="button">生成试卷</button>
+        </div>
+      </div>
+      <div id="examArea" class="exam-area"></div>
+    </section>
+
+    <section class="mode-panel hidden" id="mapPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">地图定位训练</p>
+          <h2>地图标签模式</h2>
+        </div>
+        <select id="mapSetSelect"></select>
+      </div>
+      <article class="study-card" id="mapCard">
+        <div class="question-meta" id="mapMeta"></div>
+        <h3 id="mapPrompt">还没有载入地图标签。</h3>
+        <div class="question-image-slot" id="mapImage"></div>
+        <div class="answer-block hidden" id="mapAnswer"></div>
+      </article>
+      <div class="action-row">
+        <button id="showMapAnswerBtn" class="primary-btn" type="button">显示答案</button>
+        <button id="mapKnownBtn" class="success-btn" type="button">正确 (1)</button>
+        <button id="mapMissedBtn" class="danger-btn" type="button">错误 (2)</button>
+        <button id="nextMapBtn" class="ghost-btn" type="button">下一题</button>
+      </div>
+      <div id="mapList" class="compact-list"></div>
+    </section>
+
+    <section class="mode-panel hidden" id="wrongPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">这些题最容易偷走你的分。</p>
+          <h2>错题攻击列表</h2>
+        </div>
+        <button id="clearWrongBtn" class="danger-btn" type="button">清空错题本</button>
+      </div>
+      <div id="wrongList" class="result-list"></div>
+    </section>
+
+    <section class="mode-panel hidden" id="searchPanel">
+      <div class="panel-topline">
+        <div>
+          <p class="section-kicker">快速检索</p>
+          <h2>搜索</h2>
+        </div>
+        <input id="searchInput" type="search" placeholder="搜索 desert, Islam, Australia, map projection...">
+      </div>
+      <div id="searchResults" class="result-list"></div>
+    </section>
+
+    <section class="mode-panel">
+      <div class="panel-topline">
+        <h2>需要人工确认</h2>
+        <p>无法识别或暂未整理的页面不会进入正常刷题。</p>
+      </div>
+      <div id="unreadableList" class="result-list"></div>
+    </section>
+  </main>
+  </div>
+
+  <script src="data/questions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
