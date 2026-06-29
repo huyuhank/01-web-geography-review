@@ -786,7 +786,7 @@
     const setName = els.mapSetSelect.value;
     state.mapQueue = BANK
       .filter(q => q.type === "map_label" && (!setName || q.setName === setName))
-      .sort((a, b) => (a.labelNumber || 0) - (b.labelNumber || 0));
+      .sort((a, b) => String(a.labelNumber ?? "").localeCompare(String(b.labelNumber ?? ""), undefined, { numeric: true }));
     state.mapIndex = 0;
     state.answerShown = false;
   }
