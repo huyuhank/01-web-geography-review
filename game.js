@@ -56,6 +56,7 @@
     flashcardImage: byId("flashcardImage"),
     flashcardChoices: byId("flashcardChoices"),
     flashcardAnswer: byId("flashcardAnswer"),
+    prevFlashcardBtn: byId("prevFlashcardBtn"),
     showAnswerBtn: byId("showAnswerBtn"),
     knewBtn: byId("knewBtn"),
     missedBtn: byId("missedBtn"),
@@ -102,6 +103,7 @@
     wrongOnly: false,
     queue: [],
     currentIndex: 0,
+    flashcardHistory: [],
     answerShown: false,
     mapQueue: [],
     mapIndex: 0,
@@ -220,6 +222,7 @@
       renderAll();
     });
 
+    els.prevFlashcardBtn.addEventListener("click", previousFlashcard);
     els.showAnswerBtn.addEventListener("click", showFlashcardAnswer);
     els.knewBtn.addEventListener("click", () => markFlashcard(true));
     els.missedBtn.addEventListener("click", () => markFlashcard(false));
@@ -275,6 +278,11 @@
     }
 
     if (event.key.toLowerCase() === "r") shuffleCurrentMode();
+
+    if (event.key === "ArrowLeft" && state.mode === "flashcard") {
+      event.preventDefault();
+      previousFlashcard();
+    }
 
     if (event.key.toLowerCase() === "f") {
       state.wrongOnly = !state.wrongOnly;
@@ -340,6 +348,7 @@
   function rebuildFlashcardQueue() {
     state.queue = filteredQuestions();
     state.currentIndex = 0;
+    state.flashcardHistory = [];
     state.answerShown = false;
   }
 
@@ -353,6 +362,7 @@
     }
     shuffle(state.queue);
     state.currentIndex = 0;
+    state.flashcardHistory = [];
     state.answerShown = false;
     renderFlashcard();
   }
@@ -440,6 +450,7 @@
       els.flashcardChoices.innerHTML = "";
       els.flashcardAnswer.classList.add("hidden");
       els.flashcardCounter.textContent = "0 / 0";
+      els.prevFlashcardBtn.disabled = true;
       return;
     }
 
@@ -451,6 +462,7 @@
     els.flashcardChoices.innerHTML = renderChoices(q);
     els.flashcardAnswer.innerHTML = renderAnswer(q);
     els.flashcardAnswer.classList.toggle("hidden", !state.answerShown);
+    els.prevFlashcardBtn.disabled = state.flashcardHistory.length === 0;
     els.showAnswerBtn.textContent = state.answerShown ? "答案已显示" : "显示答案 ";
     if (!state.answerShown) els.showAnswerBtn.appendChild(makeKbd("Space"));
   }
@@ -503,13 +515,27 @@
   function markFlashcard(correct) {
     if (!state.queue.length) return;
     const q = state.queue[state.currentIndex];
+    pushFlashcardHistory();
     recordResult(q, correct);
     flashElement(els.flashcard, correct ? "correct-flash" : "wrong-flash");
-    nextFlashcard();
+    nextFlashcard({ skipHistory: true });
   }
 
-  function nextFlashcard() {
+  function previousFlashcard() {
+    const entry = state.flashcardHistory.pop();
+    if (!entry) return;
+
+    state.stats = cloneStats(entry.statsBefore);
+    state.queue = restoreQueue(entry.queueIds);
+    state.currentIndex = Math.min(entry.index, Math.max(0, state.queue.length - 1));
+    state.answerShown = entry.answerShown;
+    saveStats();
+    renderAll();
+  }
+
+  function nextFlashcard(options) {
     if (!state.queue.length) return;
+    if (!options || !options.skipHistory) pushFlashcardHistory();
     state.currentIndex = (state.currentIndex + 1) % state.queue.length;
     state.answerShown = false;
     if (state.wrongOnly) {
@@ -517,6 +543,15 @@
       if (state.currentIndex >= state.queue.length) state.currentIndex = 0;
     }
     renderAll();
+  }
+
+  function pushFlashcardHistory() {
+    state.flashcardHistory.push({
+      index: state.currentIndex,
+      answerShown: state.answerShown,
+      queueIds: state.queue.map(item => item.id),
+      statsBefore: cloneStats(state.stats)
+    });
   }
 
   function startQuiz() {
@@ -814,6 +849,7 @@
         state.mode = "flashcard";
         state.queue = [q].concat(filteredQuestions().filter(item => item.id !== q.id));
         state.currentIndex = 0;
+        state.flashcardHistory = [];
         state.answerShown = false;
         setMode("flashcard");
         renderFlashcard();
@@ -918,6 +954,17 @@
     saveStats();
     renderDashboard();
     renderUnitGrid();
+  }
+
+  function cloneStats(stats) {
+    return JSON.parse(JSON.stringify(stats));
+  }
+
+  function restoreQueue(ids) {
+    if (!Array.isArray(ids) || !ids.length) return filteredQuestions();
+    const byQuestionId = new Map(BANK.map(q => [q.id, q]));
+    const restored = ids.map(id => byQuestionId.get(id)).filter(Boolean);
+    return restored.length ? restored : filteredQuestions();
   }
 
   function renderScorePanel(correct, wrong, total, accuracy) {
