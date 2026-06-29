@@ -118,7 +118,13 @@
           <p class="section-kicker">核心速刷</p>
           <h2>单词卡</h2>
         </div>
-        <p id="flashcardCounter"></p>
+        <div class="flashcard-toolbar">
+          <div class="segmented-control" aria-label="单词卡顺序">
+            <button id="flashcardOrderOrderedBtn" class="order-toggle active" type="button" data-flashcard-order="ordered" aria-pressed="true">顺序</button>
+            <button id="flashcardOrderRandomBtn" class="order-toggle" type="button" data-flashcard-order="random" aria-pressed="false">乱序</button>
+          </div>
+          <p id="flashcardCounter"></p>
+        </div>
       </div>
       <article class="study-card" id="flashcard">
         <div class="question-meta" id="flashcardMeta"></div>

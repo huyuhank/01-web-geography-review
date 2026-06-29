@@ -58,6 +58,7 @@
     flashcardAnswer: byId("flashcardAnswer"),
     prevFlashcardBtn: byId("prevFlashcardBtn"),
     showAnswerBtn: byId("showAnswerBtn"),
+    flashcardOrderBtns: document.querySelectorAll("[data-flashcard-order]"),
     knewBtn: byId("knewBtn"),
     missedBtn: byId("missedBtn"),
     nextFlashcardBtn: byId("nextFlashcardBtn"),
@@ -101,6 +102,7 @@
     unit: "all",
     type: "all",
     wrongOnly: false,
+    flashcardOrder: "ordered",
     queue: [],
     currentIndex: 0,
     flashcardHistory: [],
@@ -223,7 +225,14 @@
     });
 
     els.prevFlashcardBtn.addEventListener("click", previousFlashcard);
-    els.showAnswerBtn.addEventListener("click", showFlashcardAnswer);
+    els.showAnswerBtn.addEventListener("click", toggleFlashcardAnswer);
+    els.flashcardOrderBtns.forEach(button => {
+      button.addEventListener("click", () => {
+        state.flashcardOrder = button.dataset.flashcardOrder || "ordered";
+        rebuildFlashcardQueue();
+        renderAll();
+      });
+    });
     els.knewBtn.addEventListener("click", () => markFlashcard(true));
     els.missedBtn.addEventListener("click", () => markFlashcard(false));
     els.nextFlashcardBtn.addEventListener("click", nextFlashcard);
@@ -259,8 +268,7 @@
     if (event.code === "Space") {
       event.preventDefault();
       if (state.mode === "flashcard") {
-        if (state.answerShown) nextFlashcard();
-        else showFlashcardAnswer();
+        toggleFlashcardAnswer();
       } else if (state.mode === "map") {
         if (state.answerShown) nextMap();
         else showMapAnswer();
@@ -347,6 +355,7 @@
 
   function rebuildFlashcardQueue() {
     state.queue = filteredQuestions();
+    if (state.flashcardOrder === "random") shuffle(state.queue);
     state.currentIndex = 0;
     state.flashcardHistory = [];
     state.answerShown = false;
@@ -360,6 +369,7 @@
       renderMap();
       return;
     }
+    state.flashcardOrder = "random";
     shuffle(state.queue);
     state.currentIndex = 0;
     state.flashcardHistory = [];
@@ -451,9 +461,11 @@
       els.flashcardAnswer.classList.add("hidden");
       els.flashcardCounter.textContent = "0 / 0";
       els.prevFlashcardBtn.disabled = true;
+      renderFlashcardOrderControls();
       return;
     }
 
+    renderFlashcardOrderControls();
     const q = state.queue[state.currentIndex];
     els.flashcardCounter.textContent = `${state.currentIndex + 1} / ${state.queue.length}`;
     els.flashcardMeta.innerHTML = renderMeta(q);
@@ -463,8 +475,16 @@
     els.flashcardAnswer.innerHTML = renderAnswer(q);
     els.flashcardAnswer.classList.toggle("hidden", !state.answerShown);
     els.prevFlashcardBtn.disabled = state.flashcardHistory.length === 0;
-    els.showAnswerBtn.textContent = state.answerShown ? "答案已显示" : "显示答案 ";
-    if (!state.answerShown) els.showAnswerBtn.appendChild(makeKbd("Space"));
+    els.showAnswerBtn.textContent = state.answerShown ? "隐藏答案 " : "显示答案 ";
+    els.showAnswerBtn.appendChild(makeKbd("Space"));
+  }
+
+  function renderFlashcardOrderControls() {
+    els.flashcardOrderBtns.forEach(button => {
+      const active = button.dataset.flashcardOrder === state.flashcardOrder;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function renderMeta(q) {
@@ -507,8 +527,8 @@
     `;
   }
 
-  function showFlashcardAnswer() {
-    state.answerShown = true;
+  function toggleFlashcardAnswer() {
+    state.answerShown = !state.answerShown;
     renderFlashcard();
   }
 
