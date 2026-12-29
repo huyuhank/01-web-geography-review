@@ -57,3 +57,9 @@ node --check data/questions.js
 node --check game.js
 node tools/validate_questions.js
 ```
+
+## 维护交接
+
+线上入口为 [地理复习系统](https://huyuhank.github.io/01-web-geography-review/)。仓库的默认分支为 main。请在仓库根目录启动本地静态服务，依次验证章节选择、答题、错题复习、进度保存和刷新恢复。
+
+接手时先对照题库和页面代码检查图片引用，再处理目录调整。GitHub 版本的原始页面图在 `assets/pages/`。如果本地出现批量删除，先核对文件是否移动到了其他目录，避免将缺图版本推上线。下一轮优先核对上方列出的未完成单元。
